@@ -21,7 +21,7 @@ export default function Dashboard(){
    <div className="sp-nav-caption">WORKSPACE</div>
    <div className="sp-nav-item selected"><Icon name="grid"/> Overview</div>
    <div className="sp-nav-item muted"><Icon name="bot"/> AI Assistants <span className="sp-soon">Soon</span></div>
-   <div className="sp-nav-item muted"><Icon name="book"/> Knowledge Base <span className="sp-soon">Soon</span></div>
+   <Link href="/dashboard/knowledge" className="sp-nav-item"><Icon name="book"/> Knowledge Base <span className="sp-soon">Open</span></Link>
    <div className="sp-nav-caption sp-nav-secondary">ACCOUNT</div>
    <div className="sp-nav-item muted"><Icon name="settings"/> Settings <span className="sp-soon">Soon</span></div>
    <div className="sp-sidebar-bottom"><div className="sp-account-avatar">{(org?.name||"B").charAt(0).toUpperCase()}</div><div className="sp-account-text"><strong>{org?.name||"Workspace"}</strong><small>{role||"Business account"}</small></div><button className="sp-icon-btn" title="Sign out" aria-label="Sign out" onClick={logout}><Icon name="logout"/></button></div>
@@ -44,7 +44,7 @@ export default function Dashboard(){
       <section className="sp-panel"><div className="sp-panel-head"><div><h3>Getting started</h3><p>Prepare your business assistant</p></div></div>
       <div className="sp-step"><span className="sp-step-number done"><Icon name="check"/></span><div><strong>Create your business account</strong><small>Organization and owner account verified</small></div></div>
       <div className="sp-step"><span className="sp-step-number done"><Icon name="check"/></span><div><strong>Set up your AI assistant</strong><small>Default assistant created</small></div></div>
-      <div className="sp-step"><span className="sp-step-number">3</span><div><strong>Add knowledge documents</strong><small>Document management coming soon</small></div></div>
+      <div className="sp-step"><span className="sp-step-number">3</span><div><strong>Add knowledge documents</strong><small>Open Knowledge Base to upload .txt files</small></div></div>
       <div className="sp-step"><span className="sp-step-number">4</span><div><strong>Activate your chatbot</strong><small>Available after setup is implemented</small></div></div>
       </section>
      </div>

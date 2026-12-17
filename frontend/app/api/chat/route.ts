@@ -9,6 +9,6 @@ export async function POST(req: NextRequest) {
     const response = await fetch(`${backend.replace(/\/$/, "")}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }), signal: AbortSignal.timeout(12000), cache: "no-store" });
     if (!response.ok) throw new Error("Backend unavailable");
     const data = await response.json();
-    return NextResponse.json({ reply: typeof data.reply === "string" ? data.reply : "Please contact a human agent." });
+    return NextResponse.json({ reply: typeof data.reply === "string" ? data.reply : "Please contact a human agent.", sources: Array.isArray(data.sources) ? data.sources : [] });
   } catch { return NextResponse.json({ reply: "Support is temporarily unavailable. Please contact a human agent." }); }
 }

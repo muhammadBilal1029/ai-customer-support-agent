@@ -1,0 +1,3 @@
+Demo Store returns: Eligible unused products may be returned within 14 days of delivery. Contact support@example.com before sending an item back.
+Shipping: Standard delivery usually takes 3 to 5 business days.
+This is fictional portfolio demo data, not a real business policy.

@@ -44,7 +44,7 @@ export default function Dashboard(){
       <section className="sp-panel"><div className="sp-panel-head"><div><h3>Getting started</h3><p>Prepare your business assistant</p></div></div>
       <div className="sp-step"><span className="sp-step-number done"><Icon name="check"/></span><div><strong>Create your business account</strong><small>Organization and owner account verified</small></div></div>
       <div className="sp-step"><span className="sp-step-number done"><Icon name="check"/></span><div><strong>Set up your AI assistant</strong><small>Default assistant created</small></div></div>
-      <div className="sp-step"><span className="sp-step-number">3</span><div><strong>Add knowledge documents</strong><small>Open Knowledge Base to upload .txt files</small></div></div>
+      <div className="sp-step"><span className="sp-step-number">3</span><div><strong>Add business knowledge</strong><small>Upload a .txt file, enter FAQs, or add business details</small></div></div>
       <div className="sp-step"><span className="sp-step-number">4</span><div><strong>Activate your chatbot</strong><small>Available after setup is implemented</small></div></div>
       </section>
      </div>

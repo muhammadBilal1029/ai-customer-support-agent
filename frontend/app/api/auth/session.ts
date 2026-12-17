@@ -16,6 +16,6 @@ export async function authenticated(request:NextRequest){
   const r=await fetch(c.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:refresh}),cache:"no-store",signal:AbortSignal.timeout(8000)});
   if(!r.ok)return null;
   const session=await r.json();if(!session.access_token||!session.refresh_token)return null;
-  token=session.access_token;const user=await verify(token);return user?.id?{user,token,session}:null;
+  const refreshedToken: string = session.access_token;const user=await verify(refreshedToken);return user?.id?{user,token:refreshedToken,session}:null;
  }catch{return null;}
 }

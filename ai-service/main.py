@@ -96,6 +96,8 @@ async def ingest(body: IngestRequest, x_admin_token: Optional[str] = Header(defa
                 headers={**supabase_headers(key), "Prefer": "return=representation"},
                 json={"filename": body.filename, "content_type": "text/plain", "status": "pending"},
             )
+            if r.is_error:
+                logger.error("Supabase document insert failed: status=%s body=%s", r.status_code, r.text[:800])
             r.raise_for_status()
             doc_id = r.json()[0]["id"]
             for index, part in enumerate(parts):

@@ -1,35 +1,17 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-
 export default function RegisterPage() {
-  const [businessName, setBusinessName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    setBusy(true); setResult("");
-    try {
-      const response = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ businessName, email, password }) });
-      const data: { message?: string; error?: string } = await response.json();
-      setResult(data.message || data.error || "Unable to register.");
-      if (response.ok) setPassword("");
-    } catch { setResult("Registration is temporarily unavailable."); }
-    finally { setBusy(false); }
-  }
-  return <main className="shell"><header><h1>Register your business</h1><p>SupportPilot AI · Business account</p></header>
-    <section className="chat" style={{padding:24, minHeight:"auto"}}>
-      <form onSubmit={submit} style={{display:"grid",gap:16,maxWidth:480}}>
-        <label>Business name<input required minLength={2} maxLength={120} autoComplete="organization" value={businessName} onChange={e=>setBusinessName(e.target.value)}/></label>
-        <label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>
-        <label>Password (12+ characters)<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
-        <button type="submit" disabled={busy}>{busy?"Registering…":"Create business account"}</button>
-        {result && <p role="status">{result}</p>}
-      </form>
-    </section>
-    <p className="notice">The business dashboard and login are coming next. <Link href="/">Return to demo chat</Link>.</p>
-  </main>;
+ const [businessName,setBusinessName]=useState("");const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [busy,setBusy]=useState(false);const [result,setResult]=useState("");const [success,setSuccess]=useState(false);
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(busy)return;setBusy(true);setResult("");try{const response=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessName,email,password})});const data:{message?:string;error?:string}=await response.json();setSuccess(response.ok);setResult(data.message||data.error||"Unable to register.");if(response.ok)setPassword("");}catch{setSuccess(false);setResult("Registration is temporarily unavailable.");}finally{setBusy(false);}}
+ return <><nav className="topbar"><div className="nav-inner"><Link href="/" className="brand"><span className="brand-icon">✦</span>SupportPilot <span style={{color:"#5267dc"}}>AI</span></Link><div className="nav-links"><Link href="/">Live demo</Link><Link className="nav-cta" href="/">Try chatbot ↗</Link></div></div></nav>
+ <main className="shell"><div className="auth-layout"><section className="auth-panel"><p className="eyebrow">Get started · Free demo</p><h1 className="page-title">Create your<br/>business account</h1><p className="subtitle">Start building a smarter customer support experience for your business.</p>
+ <form className="auth-form" onSubmit={submit}>
+ <label className="field">Business name<input required minLength={2} maxLength={120} autoComplete="organization" placeholder="e.g. Acme Store" value={businessName} onChange={e=>setBusinessName(e.target.value)}/></label>
+ <label className="field">Work email<input required type="email" autoComplete="email" placeholder="you@company.com" value={email} onChange={e=>setEmail(e.target.value)}/></label>
+ <label className="field">Password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" placeholder="At least 12 characters" value={password} onChange={e=>setPassword(e.target.value)}/></label>
+ <button className="primary-btn" type="submit" disabled={busy}>{busy?"Creating your account…":"Create business account  →"}</button>
+ {result&&<div className="form-status" role="status" style={success?{}:{background:"#fff2f0",color:"#a33b32"}}>{result}</div>}
+ <p className="form-note">Your business workspace is private. Account confirmation may be required by email.</p></form><p className="auth-footer">Want to explore first? <Link href="/">Try the live chatbot demo →</Link></p></section>
+ <aside className="auth-aside"><span className="aside-tag">✦ AI-powered customer support</span><h2 className="aside-title">Your knowledge.<br/>Your chatbot.<br/>Better support.</h2><p className="aside-copy">Create a dedicated AI assistant trained on your business information, with reliable answers and clear source references.</p><div className="feature-list"><div className="feature"><span className="feature-icon">▤</span>Answers grounded in your documents</div><div className="feature"><span className="feature-icon">◎</span>Source-backed responses</div><div className="feature"><span className="feature-icon">◇</span>Separate workspace for each business</div></div><p className="aside-copy" style={{fontSize:12,marginTop:32}}>Business dashboard and advanced automation are in development.</p></aside></div></main></>;
 }

@@ -31,3 +31,27 @@
 .sp-kb-answer p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:#293953}
 .sp-kb-answer small{color:#586c9a}
 @media(max-width:650px){.sp-kb-chat-form{flex-direction:column}}
+
+/* Assistant management page */
+.sp-assistant-layout{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(0,1.18fr);gap:22px;align-items:start}
+.sp-kb-entry-form{display:grid;gap:18px}
+.sp-kb-entry-form label{display:grid;gap:8px;color:#34415a;font-size:12px;font-weight:800}
+.sp-kb-entry-form label span{display:inline;color:#9aa5b5;font-weight:500}
+.sp-kb-entry-form input,.sp-kb-entry-form textarea{width:100%;border:1px solid #dce2ed;background:#fbfcff;border-radius:11px;padding:13px 14px;color:#23314d;font:inherit;font-size:13px;outline:0;resize:vertical;transition:border-color .2s,box-shadow .2s}
+.sp-kb-entry-form input{height:47px}
+.sp-kb-entry-form input:focus,.sp-kb-entry-form textarea:focus{border-color:#6378e7;box-shadow:0 0 0 4px #5268df18;background:#fff}
+.sp-kb-entry-form input::placeholder,.sp-kb-entry-form textarea::placeholder{color:#a6afbd}
+.sp-assistant-create-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#f0efff;color:#6659d5;font-size:21px;flex:none}
+.sp-assistant-list{display:grid;gap:12px}
+.sp-assistant{flex-wrap:wrap;min-width:0}
+.sp-assistant-name small{line-height:1.5;overflow-wrap:anywhere}
+.sp-assistant-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:55px}
+.sp-assistant-actions .sp-outline-btn{padding:8px 11px;font-size:11px}
+.sp-delete-btn{border:1px solid #f2dedd;border-radius:9px;background:#fff8f7;color:#b34c48;padding:8px 12px;font-size:11px;font-weight:800}
+.sp-assistant-note{margin-top:22px;border:1px solid #e5e9f3;background:#fff;border-radius:14px;padding:17px 20px}
+.sp-assistant-note strong{font-size:13px;color:#394866}
+.sp-assistant-note p{font-size:12px;color:#8793a6;line-height:1.6;margin:6px 0 0}
+.sp-state i{width:6px;height:6px;border-radius:50%;background:#e6a13f}
+.sp-state.enabled i{background:#20b781}
+@media(max-width:900px){.sp-assistant-layout{grid-template-columns:1fr}}
+@media(max-width:760px){.sp-assistant-actions{margin-left:0;width:100%}.sp-assistant{align-items:flex-start}.sp-assistant-name{flex:1 1 calc(100% - 60px)}}

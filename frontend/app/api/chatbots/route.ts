@@ -37,7 +37,7 @@ export async function PATCH(req:NextRequest){
  if(typeof b.primary_color==="string"&&/^#[0-9a-f]{6}$/i.test(b.primary_color))patch.primary_color=b.primary_color;
  if(Object.keys(patch).length===1)return out({error:"No valid changes supplied."},400,a);
  try{const u=new URL(c.url+"/rest/v1/chatbots");u.searchParams.set("id","eq."+b.id);u.searchParams.set("organization_id","eq."+b.organization_id);
- const r=await fetch(u,{method:"PATCH",headers:{apikey:c.key,Authorization:"Bearer "+a.token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(patch),cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok)return out({error:"Unable to update assistant. Check your role and database migration."},r.status===403?403:503,a);const rows=await r.json();return out(rows.length?{chatbot:rows[0]}:{error:"Assistant not found."},rows.length?200:404,a)
+ const r=await fetch(u,{method:"PATCH",headers:{apikey:c.key,Authorization:"Bearer "+a.token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(patch),cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok){const detail=await r.json().catch(()=>({}));const denied=r.status===401||r.status===403||detail.code==="42501";return out({error:denied?"You do not have permission to update assistants. Confirm you are an organization owner/admin and apply the chatbot permissions migration.":detail.message||detail.details||"Unable to update assistant.",code:detail.code||null},denied?403:503,a)}const rows=await r.json();return out(rows.length?{chatbot:rows[0]}:{error:"Assistant not found."},rows.length?200:404,a)
  }catch{return out({error:"Assistant service unavailable"},503,a)}
 }
 export async function DELETE(req:NextRequest){

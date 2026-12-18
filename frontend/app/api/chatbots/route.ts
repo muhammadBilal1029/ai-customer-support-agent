@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import {authenticated,config,setSession} from "../../auth/session";
+import {authenticated,config,setSession} from "../auth/session";
 export const dynamic="force-dynamic";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Auth=NonNullable<Awaited<ReturnType<typeof authenticated>>>;

@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {authenticated,setSession} from "../auth/session";
 export const dynamic="force-dynamic";
-const base=()=> (process.env.AI_SERVICE_URL||"https://supportpilot-ai-service.vercel.app").replace(/\\/+$/,"");
+const base=()=> (process.env.AI_SERVICE_URL||"https://supportpilot-ai-service.vercel.app").replace(/\/+$/,"");
 export async function GET(req:NextRequest){
  const auth=await authenticated(req);if(!auth)return NextResponse.json({error:"Please sign in"},{status:401});
  const org=req.nextUrl.searchParams.get("organization_id");const conversation=req.nextUrl.searchParams.get("conversation_id");

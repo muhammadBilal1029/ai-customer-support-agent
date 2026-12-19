@@ -463,3 +463,58 @@ async def public_chat(body: PublicChatRequest):
         except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
             logger.exception("Public chatbot request failed")
             raise HTTPException(502, "Support is temporarily unavailable. Please try again.")
+
+
+# Authenticated tenant inbox for reviewing visitor conversations and human handoffs.
+class ConversationStatusRequest(BaseModel):
+    organization_id: UUID
+    conversation_id: UUID
+    status: str = Field(pattern="^(open|needs_human|closed)$")
+
+@app.get("/tenant/conversations")
+async def tenant_conversations(organization_id: UUID, conversation_id: Optional[UUID] = None,
+                               authorization: Optional[str] = Header(default=None)):
+    token = bearer_token(authorization)
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        url, key = await tenant_access(client, token, organization_id)
+        headers = supabase_headers(key)
+        if conversation_id:
+            conv = await client.get(f"{url}/rest/v1/public_conversations", headers=headers,
+                params={"select":"id,chatbot_id,organization_id,status,created_at,updated_at",
+                        "id":f"eq.{conversation_id}", "organization_id":f"eq.{organization_id}", "limit":"1"})
+            conv.raise_for_status()
+            rows = conv.json()
+            if not rows:
+                raise HTTPException(404, "Conversation not found")
+            messages = await client.get(f"{url}/rest/v1/public_messages", headers=headers,
+                params={"select":"id,role,content,created_at", "conversation_id":f"eq.{conversation_id}",
+                        "order":"created_at.asc", "limit":"500"})
+            messages.raise_for_status()
+            return {"conversation": rows[0], "messages": messages.json()}
+        rows = await client.get(f"{url}/rest/v1/public_conversations", headers=headers,
+            params={"select":"id,chatbot_id,status,created_at,updated_at",
+                    "organization_id":f"eq.{organization_id}", "order":"updated_at.desc", "limit":"100"})
+        rows.raise_for_status()
+        bot_ids = list({r["chatbot_id"] for r in rows.json()})
+        bots = {}
+        if bot_ids:
+            b = await client.get(f"{url}/rest/v1/chatbots", headers=headers,
+                params={"select":"id,name", "id":f"in.({','.join(bot_ids)})",
+                        "organization_id":f"eq.{organization_id}"})
+            b.raise_for_status()
+            bots = {x["id"]:x["name"] for x in b.json()}
+        return {"conversations":[{**r,"assistant_name":bots.get(r["chatbot_id"],"Assistant")} for r in rows.json()]}
+
+@app.patch("/tenant/conversations")
+async def update_tenant_conversation(body: ConversationStatusRequest,
+                                     authorization: Optional[str] = Header(default=None)):
+    token = bearer_token(authorization)
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        url, key = await tenant_access(client, token, body.organization_id, write=True)
+        headers = supabase_headers(key)
+        r = await client.patch(f"{url}/rest/v1/public_conversations", headers=headers,
+            params={"id":f"eq.{body.conversation_id}", "organization_id":f"eq.{body.organization_id}"},
+            json={"status":body.status, "updated_at":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()},
+            )
+        r.raise_for_status()
+        return {"ok": True, "status": body.status}

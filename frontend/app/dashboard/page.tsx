@@ -38,12 +38,12 @@ export default function Dashboard(){
      <div className="sp-columns">
       <section className="sp-panel"><div className="sp-panel-head"><div><h3>Your AI assistants</h3><p>Assistants belonging to {org.name}</p></div><span className="sp-count">{bots.length} total</span></div>
       {bots.length===0?<p className="sp-empty">No assistants have been created.</p>:bots.map(b=><div className="sp-assistant" key={b.id}><span className="sp-assistant-icon"><Icon name="bot"/></span><div className="sp-assistant-name"><strong>{b.name}</strong><small>Customer support assistant</small></div><span className={`sp-state ${b.is_active?"enabled":""}`}><span/>{b.is_active?"Active":"Inactive"}</span></div>)}
-      <div className="sp-panel-foot">Manage assistant settings, activation, and deletion from AI Assistants.</div></section>
+      <div className="sp-panel-foot">Assistant configuration and activation are coming next.</div></section>
       <section className="sp-panel"><div className="sp-panel-head"><div><h3>Getting started</h3><p>Prepare your business assistant</p></div></div>
       <div className="sp-step"><span className="sp-step-number done"><Icon name="check"/></span><div><strong>Create your business account</strong><small>Organization and owner account verified</small></div></div>
       <div className="sp-step"><span className="sp-step-number done"><Icon name="check"/></span><div><strong>Set up your AI assistant</strong><small>Default assistant created</small></div></div>
       <div className="sp-step"><span className="sp-step-number">3</span><div><strong>Add business knowledge</strong><small>Upload a .txt file, enter FAQs, or add business details</small></div></div>
-      <div className="sp-step"><span className="sp-step-number">4</span><div><strong>Activate your chatbot</strong><small>Available after business knowledge is synchronized</small></div></div>
+      <div className="sp-step"><span className="sp-step-number">4</span><div><strong>Activate your chatbot</strong><small>Available after setup is implemented</small></div></div>
       </section>
      </div>
      <p className="sp-footnote">SupportPilot AI · Business workspace · The public demo chatbot uses separate sample knowledge.</p>

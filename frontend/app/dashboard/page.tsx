@@ -21,7 +21,7 @@ export default function Dashboard(){
    <div className="sp-nav-caption">WORKSPACE</div>
    <Link href="/dashboard" className="sp-nav-item selected" onClick={()=>setMenuOpen(false)}><Icon name="grid"/> Overview</Link>
    <Link href="/dashboard/assistants" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="bot"/> AI Assistants</Link>
-   <Link href="/dashboard/knowledge" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="book"/> Knowledge Base</Link>
+   <Link href="/dashboard/knowledge" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="book"/> Knowledge Base</Link><Link href="/dashboard/inbox" className="sp-nav-item" onClick={()=>setMenuOpen(false)}>▣ Customer Inbox</Link>
    <div className="sp-sidebar-bottom"><div className="sp-account-avatar">{(org?.name||"B").charAt(0).toUpperCase()}</div><div className="sp-account-text"><strong>{org?.name||"Workspace"}</strong><small>{role||"Business account"}</small></div><button className="sp-icon-btn" title="Sign out" aria-label="Sign out" onClick={logout}><Icon name="logout"/></button></div>
   </aside>
   <div className="sp-main">

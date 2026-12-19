@@ -2,6 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {authenticated,config,setSession} from "../auth/session";
 export const dynamic="force-dynamic";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const domainPattern=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
 type Auth=NonNullable<Awaited<ReturnType<typeof authenticated>>>;
 function out(data:unknown,status:number,a:Auth){const r=NextResponse.json(data,{status});if(a.session)setSession(r,a.session);return r}
 async function ctx(req:NextRequest){return {a:await authenticated(req),c:config()}}
@@ -21,7 +22,6 @@ export async function POST(req:NextRequest){
  const welcome=typeof b.welcome_message==="string"?b.welcome_message.trim():"How can I help?";
  const description=typeof b.description==="string"?b.description.trim():"";
  const color=typeof b.primary_color==="string"&&/^#[0-9a-f]{6}$/i.test(b.primary_color)?b.primary_color:"#6D5DFB";
- const domainPattern=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
  if(welcome.length>500||description.length>500)return out({error:"Description or welcome message is too long."},400,a);
  if(b.allowed_domains!==undefined&&(!Array.isArray(b.allowed_domains)||b.allowed_domains.length>30||!b.allowed_domains.every((v:unknown)=>typeof v==="string"&&domainPattern.test(v.trim()))))return out({error:"Enter valid domains only, such as example.com. You can add up to 30 domains."},400,a);
  const allowedDomains=[...new Set(((b.allowed_domains as string[]|undefined)||[]).map(v=>v.trim().toLowerCase()))];

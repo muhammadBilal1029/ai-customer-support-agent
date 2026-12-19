@@ -34,7 +34,7 @@ export async function PATCH(req:NextRequest){
  if(typeof b.welcome_message==="string"&&b.welcome_message.trim().length<=500)patch.welcome_message=b.welcome_message.trim();
  if(typeof b.description==="string"&&b.description.trim().length<=500)patch.description=b.description.trim();
  if(typeof b.is_active==="boolean")patch.is_active=b.is_active;
- if(Array.isArray(b.allowed_domains)&&b.allowed_domains.length<=30&&b.allowed_domains.every((v:unknown)=>typeof v==="string"&&v.length<=253&&/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$/i.test(v.trim()))){patch.allowed_domains=[...new Set((b.allowed_domains as string[]).map(v=>v.trim().toLowerCase()))];}
+ if(Array.isArray(b.allowed_domains)&&b.allowed_domains.length<=30&&b.allowed_domains.every((v:unknown)=>typeof v==="string"&&v.length<=253&&/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(v.trim()))){patch.allowed_domains=[...new Set((b.allowed_domains as string[]).map(v=>v.trim().toLowerCase()))];}
  if(typeof b.primary_color==="string"&&/^#[0-9a-f]{6}$/i.test(b.primary_color))patch.primary_color=b.primary_color;
  if(Object.keys(patch).length===1)return out({error:"No valid changes supplied."},400,a);
  try{const u=new URL(c.url+"/rest/v1/chatbots");u.searchParams.set("id","eq."+b.id);u.searchParams.set("organization_id","eq."+b.organization_id);

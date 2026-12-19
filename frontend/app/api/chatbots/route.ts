@@ -21,8 +21,11 @@ export async function POST(req:NextRequest){
  const welcome=typeof b.welcome_message==="string"?b.welcome_message.trim():"How can I help?";
  const description=typeof b.description==="string"?b.description.trim():"";
  const color=typeof b.primary_color==="string"&&/^#[0-9a-f]{6}$/i.test(b.primary_color)?b.primary_color:"#6D5DFB";
+ const domainPattern=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
  if(welcome.length>500||description.length>500)return out({error:"Description or welcome message is too long."},400,a);
- try{const r=await fetch(c.url+"/rest/v1/chatbots",{method:"POST",headers:{apikey:c.key,Authorization:"Bearer "+a.token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({organization_id:org,name,welcome_message:welcome,description,primary_color:color}),cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok)return out({error:r.status===403?"Only workspace owners and admins can create assistants.":"Unable to create assistant."},r.status===403?403:503,a);return out({chatbot:(await r.json())[0]},201,a)
+ if(b.allowed_domains!==undefined&&(!Array.isArray(b.allowed_domains)||b.allowed_domains.length>30||!b.allowed_domains.every((v:unknown)=>typeof v==="string"&&domainPattern.test(v.trim()))))return out({error:"Enter valid domains only, such as example.com. You can add up to 30 domains."},400,a);
+ const allowedDomains=[...new Set(((b.allowed_domains as string[]|undefined)||[]).map(v=>v.trim().toLowerCase()))];
+ try{const r=await fetch(c.url+"/rest/v1/chatbots",{method:"POST",headers:{apikey:c.key,Authorization:"Bearer "+a.token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({organization_id:org,name,welcome_message:welcome,description,primary_color:color,allowed_domains:allowedDomains}),cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok)return out({error:r.status===403?"Only workspace owners and admins can create assistants.":"Unable to create assistant."},r.status===403?403:503,a);return out({chatbot:(await r.json())[0]},201,a)
  }catch{return out({error:"Assistant service unavailable"},503,a)}
 }
 export async function PATCH(req:NextRequest){
@@ -34,7 +37,7 @@ export async function PATCH(req:NextRequest){
  if(typeof b.welcome_message==="string"&&b.welcome_message.trim().length<=500)patch.welcome_message=b.welcome_message.trim();
  if(typeof b.description==="string"&&b.description.trim().length<=500)patch.description=b.description.trim();
  if(typeof b.is_active==="boolean")patch.is_active=b.is_active;
- if(Array.isArray(b.allowed_domains)&&b.allowed_domains.length<=30&&b.allowed_domains.every((v:unknown)=>typeof v==="string"&&v.length<=253&&/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i.test(v.trim()))){patch.allowed_domains=[...new Set((b.allowed_domains as string[]).map(v=>v.trim().toLowerCase()))];}
+ if(b.allowed_domains!==undefined){if(!Array.isArray(b.allowed_domains)||b.allowed_domains.length>30||!b.allowed_domains.every((v:unknown)=>typeof v==="string"&&domainPattern.test(v.trim())))return out({error:"Enter valid domains only, such as example.com. You can add up to 30 domains."},400,a);patch.allowed_domains=[...new Set((b.allowed_domains as string[]).map(v=>v.trim().toLowerCase()))];}
  if(typeof b.primary_color==="string"&&/^#[0-9a-f]{6}$/i.test(b.primary_color))patch.primary_color=b.primary_color;
  if(Object.keys(patch).length===1)return out({error:"No valid changes supplied."},400,a);
  try{const u=new URL(c.url+"/rest/v1/chatbots");u.searchParams.set("id","eq."+b.id);u.searchParams.set("organization_id","eq."+b.organization_id);

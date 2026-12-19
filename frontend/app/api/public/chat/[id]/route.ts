@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 export const dynamic="force-dynamic";
-const base=()=> (process.env.AI_SERVICE_URL||"https://supportpilot-ai-service.vercel.app").replace(/\\/$/,"");
+const base=()=> (process.env.AI_SERVICE_URL||"https://supportpilot-ai-service.vercel.app").replace(/\/+$/, "");
 export async function GET(_req:NextRequest,{params}:{params:Promise<{id:string}>}) {
  const {id}=await params;if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid assistant"},{status:400});
  try{const r=await fetch(base()+"/public/chatbots/"+id,{cache:"no-store",signal:AbortSignal.timeout(10000)});const d=await r.json();return NextResponse.json(d,{status:r.status})}

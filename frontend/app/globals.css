@@ -55,3 +55,5 @@
 .sp-state.enabled i{background:#20b781}
 @media(max-width:900px){.sp-assistant-layout{grid-template-columns:1fr}}
 @media(max-width:760px){.sp-assistant-actions{margin-left:0;width:100%}.sp-assistant{align-items:flex-start}.sp-assistant-name{flex:1 1 calc(100% - 60px)}}
+
+.sp-nav-item{text-decoration:none;cursor:pointer}.sp-nav-item:hover{background:#f3f5fb;color:#3b59d6;text-decoration:none}.sp-nav-item.selected:hover{background:#e9edff}

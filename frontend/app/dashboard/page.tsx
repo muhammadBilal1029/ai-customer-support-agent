@@ -19,11 +19,9 @@ export default function Dashboard(){
   <aside className={`sp-sidebar ${menuOpen?"sp-sidebar-open":""}`}>
    <Link className="sp-logo" href="/"><span className="sp-logo-symbol">✦</span><span>SupportPilot <b>AI</b><small>BUSINESS CONSOLE</small></span></Link>
    <div className="sp-nav-caption">WORKSPACE</div>
-   <div className="sp-nav-item selected"><Icon name="grid"/> Overview</div>
-   <div className="sp-nav-item muted"><Icon name="bot"/> AI Assistants <span className="sp-soon">Soon</span></div>
-   <Link href="/dashboard/knowledge" className="sp-nav-item"><Icon name="book"/> Knowledge Base <span className="sp-soon">Open</span></Link>
-   <div className="sp-nav-caption sp-nav-secondary">ACCOUNT</div>
-   <div className="sp-nav-item muted"><Icon name="settings"/> Settings <span className="sp-soon">Soon</span></div>
+   <Link href="/dashboard" className="sp-nav-item selected" onClick={()=>setMenuOpen(false)}><Icon name="grid"/> Overview</Link>
+   <Link href="/dashboard/assistants" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="bot"/> AI Assistants</Link>
+   <Link href="/dashboard/knowledge" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="book"/> Knowledge Base</Link>
    <div className="sp-sidebar-bottom"><div className="sp-account-avatar">{(org?.name||"B").charAt(0).toUpperCase()}</div><div className="sp-account-text"><strong>{org?.name||"Workspace"}</strong><small>{role||"Business account"}</small></div><button className="sp-icon-btn" title="Sign out" aria-label="Sign out" onClick={logout}><Icon name="logout"/></button></div>
   </aside>
   <div className="sp-main">

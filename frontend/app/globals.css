@@ -57,3 +57,5 @@
 @media(max-width:760px){.sp-assistant-actions{margin-left:0;width:100%}.sp-assistant{align-items:flex-start}.sp-assistant-name{flex:1 1 calc(100% - 60px)}}
 
 .sp-nav-item{text-decoration:none;cursor:pointer}.sp-nav-item:hover{background:#f3f5fb;color:#3b59d6;text-decoration:none}.sp-nav-item.selected:hover{background:#e9edff}
+
+.sp-sidebar-backdrop{display:none}@media(max-width:760px){.sp-sidebar-backdrop{display:block;position:fixed;inset:0;z-index:29;border:0;background:#14213b66}.sp-sidebar{z-index:30}.sp-color-input{width:64px!important;height:44px!important;padding:4px!important;cursor:pointer}}

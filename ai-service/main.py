@@ -393,7 +393,7 @@ async def public_chat(body: PublicChatRequest):
             bot, url, key = await public_bot(client, body.chatbot_id)
             host = normalized_host(body.origin)
             allowed = [str(x).lower().strip(".") for x in (bot.get("allowed_domains") or [])]
-            if allowed and not any(host == d or host.endswith("." + d) for d in allowed):
+            if not allowed or not host or not any(host == d or host.endswith("." + d) for d in allowed):
                 raise HTTPException(403, "This website is not allowed to use this assistant")
             org = bot["organization_id"]
             conversation_id = str(body.conversation_id) if body.conversation_id else None

@@ -178,3 +178,16 @@
  .sp-inbox-list,.sp-inbox-thread{padding:13px 10px}
  .sp-inbox-message{max-width:100%}
 }
+
+
+/* Fix narrow conversation titles: keep each list item full-width and stacked */
+.sp-inbox-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:100%;min-width:0;gap:6px}
+.sp-inbox-item strong{display:block;width:100%;min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.4}
+.sp-inbox-item small{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.sp-inbox-item .sp-state{display:inline-flex;max-width:100%;white-space:normal}
+@media(max-width:760px){
+ .sp-inbox-list{width:100%;min-width:0;overflow-x:hidden}
+ .sp-inbox-item{display:flex!important;width:100%;min-width:0;padding:13px 10px}
+ .sp-inbox-item strong{font-size:14px;letter-spacing:normal}
+ .sp-inbox-item small{font-size:11px}
+}

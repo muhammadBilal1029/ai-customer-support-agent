@@ -19,7 +19,7 @@ export async function POST(req:NextRequest){
  let b:Record<string,unknown>;try{b=await req.json()}catch{return out({error:"Invalid JSON"},400,a)}
  const name=typeof b.name==="string"?b.name.trim():"";const org=b.organization_id;
  if(!validOrg(org)||name.length<2||name.length>120)return out({error:"Name must be 2–120 characters and organization is required."},400,a);
- const welcome=typeof b.welcome_message==="string"?b.welcome_message.trim():"How can I help?";
+ const welcome=typeof b.welcome_message==="string"?b.welcome_message.trim():"Hello! I’m your AI support assistant. Ask me anything about our business, services, or policies.";
  const description=typeof b.description==="string"?b.description.trim():"";
  const color=typeof b.primary_color==="string"&&/^#[0-9a-f]{6}$/i.test(b.primary_color)?b.primary_color:"#6D5DFB";
  if(welcome.length>500||description.length>500)return out({error:"Description or welcome message is too long."},400,a);

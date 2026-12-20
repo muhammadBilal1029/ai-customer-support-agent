@@ -351,6 +351,24 @@ class PublicChatRequest(BaseModel):
     conversation_id: Optional[UUID] = None
     origin: Optional[str] = Field(default=None, max_length=500)
 
+def general_conversation_reply(message: str, assistant_name: str = "AI assistant") -> Optional[str]:
+    """Handle common social messages without requiring business FAQ documents."""
+    text = re.sub(r"[^a-z0-9' ]+", " ", message.lower())
+    text = re.sub(r"\s+", " ", text).strip()
+    if re.fullmatch(r"(hi|hello|hey|hii+|helo|good morning|good afternoon|good evening)( there)?", text):
+        return "Hello! How can I help you today?"
+    if re.fullmatch(r"(how are you|how are you doing|how is it going)", text):
+        return "I'm doing well, thank you! How can I assist you today?"
+    if re.fullmatch(r"(who are you|what are you|are you a bot|are you human)", text):
+        return f"I'm {assistant_name}, an AI customer support assistant. I can help answer questions about this business."
+    if re.fullmatch(r"(what can you do|how can you help|what do you do)", text):
+        return "I can answer questions about this business using its available information. What would you like to know?"
+    if re.fullmatch(r"(thanks|thank you|thx|thank u)", text):
+        return "You're welcome! Let me know if you need anything else."
+    if re.fullmatch(r"(bye|goodbye|see you|see ya)", text):
+        return "Goodbye! Have a great day."
+    return None
+
 def normalized_host(value: Optional[str]):
     if not value:
         return ""
@@ -411,7 +429,10 @@ async def public_chat(body: PublicChatRequest):
                 conversation_id = created.json()[0]["id"]
             await client.post(f"{url}/rest/v1/public_messages", headers=supabase_headers(key),
                 json={"conversation_id":conversation_id, "role":"user", "content":body.message.strip()})
-            if re.search(r"\b(human|person|representative|manager|agent|speak to someone)\b", body.message, re.I):
+            social_reply = general_conversation_reply(body.message, bot["name"])
+            if social_reply:
+                answer, sources, handover = social_reply, [], False
+            elif re.search(r"\b(human|person|representative|manager|agent|speak to someone)\b", body.message, re.I):
                 answer = "I've flagged that you need human assistance. Please use the business's contact details to reach its support team."
                 handover = True
                 sources = []

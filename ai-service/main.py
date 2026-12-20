@@ -355,6 +355,7 @@ class PublicChatRequest(BaseModel):
     chatbot_id: UUID
     message: str = Field(min_length=1, max_length=2000)
     conversation_id: Optional[UUID] = None
+    visitor_id: Optional[UUID] = None
     origin: Optional[str] = Field(default=None, max_length=500)
 
 def general_conversation_reply(message: str, assistant_name: str = "AI assistant") -> Optional[str]:
@@ -407,6 +408,32 @@ async def public_chatbot_config(chatbot_id: UUID):
         except httpx.HTTPError:
             raise HTTPException(503, "Assistant is temporarily unavailable")
 
+@app.get("/public/chat/history/{chatbot_id}")
+async def public_chat_history(chatbot_id: UUID, visitor_id: UUID):
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        try:
+            bot, url, key = await public_bot(client, chatbot_id)
+            headers = supabase_headers(key)
+            found = await client.get(f"{url}/rest/v1/public_conversations", headers=headers,
+                params={"select":"id,chatbot_id,status,created_at,updated_at,source_domain",
+                        "chatbot_id":f"eq.{bot['id']}", "visitor_id":f"eq.{visitor_id}",
+                        "status":"neq.closed", "order":"updated_at.desc", "limit":"1"})
+            found.raise_for_status()
+            rows = found.json()
+            if not rows:
+                return {"conversation": None, "messages": []}
+            conversation = rows[0]
+            messages = await client.get(f"{url}/rest/v1/public_messages", headers=headers,
+                params={"select":"id,role,content,created_at", "conversation_id":f"eq.{conversation['id']}",
+                        "order":"created_at.asc", "limit":"500"})
+            messages.raise_for_status()
+            return {"conversation": conversation, "messages": messages.json()}
+        except HTTPException:
+            raise
+        except httpx.HTTPError:
+            logger.exception("Public chat history lookup failed")
+            raise HTTPException(503, "Chat history is temporarily unavailable")
+
 @app.post("/public/chat")
 async def public_chat(body: PublicChatRequest):
     api_key, _, _ = settings()
@@ -422,15 +449,20 @@ async def public_chat(body: PublicChatRequest):
             org = bot["organization_id"]
             conversation_id = str(body.conversation_id) if body.conversation_id else None
             if conversation_id:
+                existing_params = {"select":"id", "id":f"eq.{conversation_id}", "chatbot_id":f"eq.{bot['id']}", "status":"eq.open", "limit":"1"}
+                if body.visitor_id:
+                    existing_params["visitor_id"] = f"eq.{body.visitor_id}"
                 existing = await client.get(f"{url}/rest/v1/public_conversations", headers=supabase_headers(key),
-                    params={"select":"id", "id":f"eq.{conversation_id}", "chatbot_id":f"eq.{bot['id']}", "status":"eq.open", "limit":"1"})
+                    params=existing_params)
                 existing.raise_for_status()
                 if not existing.json():
                     raise HTTPException(404, "Conversation not found")
             else:
                 created = await client.post(f"{url}/rest/v1/public_conversations",
                     headers={**supabase_headers(key), "Prefer":"return=representation"},
-                    json={"chatbot_id":bot["id"], "organization_id":org, "status":"open"})
+                    json={"chatbot_id":bot["id"], "organization_id":org, "status":"open",
+                          "visitor_id":str(body.visitor_id) if body.visitor_id else None,
+                          "source_domain":host})
                 created.raise_for_status()
                 conversation_id = created.json()[0]["id"]
             await client.post(f"{url}/rest/v1/public_messages", headers=supabase_headers(key),
@@ -519,7 +551,7 @@ async def tenant_conversations(organization_id: UUID, conversation_id: Optional[
             messages.raise_for_status()
             return {"conversation": rows[0], "messages": messages.json()}
         rows = await client.get(f"{url}/rest/v1/public_conversations", headers=headers,
-            params={"select":"id,chatbot_id,status,created_at,updated_at",
+            params={"select":"id,chatbot_id,status,created_at,updated_at,source_domain",
                     "organization_id":f"eq.{organization_id}", "order":"updated_at.desc", "limit":"100"})
         rows.raise_for_status()
         bot_ids = list({r["chatbot_id"] for r in rows.json()})

@@ -132,6 +132,9 @@ async def chat(body: ChatRequest):
     api_key, url, key = settings()
     if not all((api_key, url, key)):
         return {"reply": UNAVAILABLE, "sources": []}
+    social_reply = general_conversation_reply(body.message)
+    if social_reply:
+        return {"reply": social_reply, "sources": []}
     if re.search(r"\b(human|person|representative|manager|agent|speak to someone)\b", body.message, re.I):
         return {"reply": "A human support representative is needed. Please contact the support team directly; this demo does not yet create support tickets.", "sources": [], "handover_required": True}
     try:
@@ -303,6 +306,9 @@ async def tenant_chat(body: TenantChatRequest, authorization: Optional[str] = He
         raise HTTPException(503, "Gemini is not configured")
     async with httpx.AsyncClient(timeout=25.0) as client:
         url, key = await tenant_access(client, token, body.organization_id)
+        social_reply = general_conversation_reply(body.message)
+        if social_reply:
+            return {"reply": social_reply, "sources": []}
         if re.search(r"\b(human|person|representative|manager|agent|speak to someone)\b", body.message, re.I):
             return {"reply": "Please contact the business support team for human assistance.", "sources": [], "handover_required": True}
         try:
@@ -352,18 +358,18 @@ class PublicChatRequest(BaseModel):
     origin: Optional[str] = Field(default=None, max_length=500)
 
 def general_conversation_reply(message: str, assistant_name: str = "AI assistant") -> Optional[str]:
-    """Handle common social messages without requiring business FAQ documents."""
+    """Handle greetings and small talk without requiring business FAQs."""
     text = re.sub(r"[^a-z0-9' ]+", " ", message.lower())
     text = re.sub(r"\s+", " ", text).strip()
-    if re.fullmatch(r"(hi|hello|hey|hii+|helo|good morning|good afternoon|good evening)( there)?", text):
+    if re.search(r"\b(hi|hello|hey|hii+|helo|good morning|good afternoon|good evening)\b", text):
         return "Hello! How can I help you today?"
-    if re.fullmatch(r"(how are you|how are you doing|how is it going)", text):
-        return "I'm doing well, thank you! How can I assist you today?"
+    if re.search(r"\b(how are you|how r you|how you doing|how you today|how are you doing|how is it going)\b", text) or re.search(r"\bwhat are you doing\b", text):
+        return "I'm doing well, thank you! I'm here and ready to help. What can I assist you with today?"
     if re.fullmatch(r"(who are you|what are you|are you a bot|are you human)", text):
         return f"I'm {assistant_name}, an AI customer support assistant. I can help answer questions about this business."
     if re.fullmatch(r"(what can you do|how can you help|what do you do)", text):
         return "I can answer questions about this business using its available information. What would you like to know?"
-    if re.fullmatch(r"(thanks|thank you|thx|thank u)", text):
+    if re.search(r"\b(thanks|thank you|thx|thank u)\b", text):
         return "You're welcome! Let me know if you need anything else."
     if re.fullmatch(r"(bye|goodbye|see you|see ya)", text):
         return "Goodbye! Have a great day."

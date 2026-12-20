@@ -77,3 +77,74 @@
 
 /* Knowledge Base uses the shared dashboard shell; avoid nested page gutters. */
 .sp-content .sp-kb-page{min-height:0;padding:0;background:transparent}
+
+/* Mobile and tablet dashboard responsiveness */
+.sp-dashboard{width:100%;min-width:0;overflow-x:clip}
+.sp-main{width:calc(100% - 256px);min-width:0;flex:1 1 0}
+.sp-content{width:100%;min-width:0}
+.sp-content>*{min-width:0}
+.sp-panel,.sp-assistant,.sp-kb-layout>*,.sp-columns>*{min-width:0}
+.sp-assistant-domain-tools{box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-left:0;width:100%;padding:12px;border:1px solid #edf0f5;border-radius:12px;background:#fbfcff}
+.sp-assistant-domain-tools label{grid-column:1/-1;min-width:0}
+.sp-assistant-domain-tools input{box-sizing:border-box;height:42px}
+.sp-domain-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;min-width:0;width:100%;max-width:100%}
+.sp-domain-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-width:0;padding:7px 9px;border:1px solid #dce3f2;border-radius:9px;background:#eef2ff;color:#4056b8;font-size:11px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.sp-domain-chip button{flex:none;border:0;border-radius:5px;background:#dfe6ff;color:#4358b9;width:20px;height:20px;padding:0;font-size:15px;line-height:1}
+.sp-assistant-domain-tools>button{min-width:0;white-space:normal}
+.sp-assistant-domain-tools>small{grid-column:1/-1;line-height:1.5;overflow-wrap:anywhere}
+.sp-top{min-width:0}
+.sp-top-right{min-width:0}
+.sp-inbox{min-width:0}
+.sp-inbox-item strong,.sp-inbox-item small{overflow-wrap:anywhere}
+@media(max-width:1100px){
+ .sp-main{width:calc(100% - 220px)}
+ .sp-content{padding:30px 22px 44px}
+ .sp-top{padding:0 22px}
+ .sp-assistant-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .sp-dashboard{display:block}
+ .sp-main{width:100%;max-width:100%}
+ .sp-sidebar{position:fixed;left:0;top:0;bottom:0;width:min(290px,84vw);height:100dvh;min-height:100dvh;overflow-y:auto;flex:0 0 auto;padding:22px 14px 16px}
+ .sp-sidebar-open{transform:translateX(0)}
+ .sp-top{height:60px;padding:0 14px;gap:10px}
+ .sp-breadcrumb{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sp-top-right{font-size:10px;max-width:42%;overflow-wrap:anywhere}
+ .sp-mobile-toggle{flex:none;width:36px;height:36px;display:grid;place-items:center}
+ .sp-content{padding:22px 14px 36px}
+ .sp-heading{margin-bottom:22px;gap:14px}
+ .sp-heading h1,.sp-kb-heading h1{font-size:27px;overflow-wrap:anywhere}
+ .sp-heading> a,.sp-heading>button{max-width:100%;white-space:normal}
+ .sp-welcome{padding:23px 20px;min-height:0}
+ .sp-welcome h2{font-size:24px;overflow-wrap:anywhere}
+ .sp-metrics{grid-template-columns:1fr}
+ .sp-columns,.sp-assistant-layout,.sp-kb-layout,.sp-inbox{grid-template-columns:minmax(0,1fr);gap:14px}
+ .sp-panel{padding:18px 15px;border-radius:14px}
+ .sp-panel-head{gap:9px;flex-wrap:wrap;margin-bottom:18px}
+ .sp-panel-head>div{min-width:0}
+ .sp-assistant{align-items:flex-start;gap:10px}
+ .sp-assistant-name{flex:1 1 calc(100% - 60px);min-width:0}
+ .sp-state{margin-left:0;white-space:normal;max-width:100%}
+ .sp-assistant-actions{margin:0;width:100%}
+ .sp-assistant-domain-tools{grid-template-columns:minmax(0,1fr);gap:9px;padding:10px}
+ .sp-assistant-domain-tools label,.sp-assistant-domain-tools .sp-domain-chips,.sp-assistant-domain-tools>small{grid-column:1}
+ .sp-assistant-domain-tools>button{width:100%;min-height:40px}
+ .sp-domain-chips{gap:6px}
+ .sp-domain-chip{font-size:10px}
+ .sp-kb-hero{padding:23px 19px}
+ .sp-kb-hero h2{font-size:23px;overflow-wrap:anywhere}
+ .sp-kb-chat-form{flex-direction:column}
+ .sp-kb-chat-form input,.sp-kb-chat-form button{width:100%;min-height:44px}
+ .sp-inbox-thread{min-height:220px}
+ .sp-inbox-actions{gap:7px}
+ .sp-inbox-actions button{flex:1 1 auto}
+}
+@media(max-width:380px){
+ .sp-content{padding-left:10px;padding-right:10px}
+ .sp-panel{padding:15px 12px}
+ .sp-top-right{display:none}
+ .sp-kb-file{flex-wrap:wrap}
+ .sp-kb-file>div{flex:1 1 calc(100% - 60px)}
+ .sp-kb-file button{margin-left:auto}
+ .sp-assistant-actions>*{flex:1 1 auto}
+}

@@ -565,6 +565,29 @@ async def tenant_conversations(organization_id: UUID, conversation_id: Optional[
             bots = {x["id"]:x["name"] for x in b.json()}
         return {"conversations":[{**r,"assistant_name":bots.get(r["chatbot_id"],"Assistant")} for r in rows.json()]}
 
+@app.delete("/tenant/conversations")
+async def delete_tenant_conversation(organization_id: UUID, conversation_id: UUID,
+                                    authorization: Optional[str] = Header(default=None)):
+    token = bearer_token(authorization)
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        url, key = await tenant_access(client, token, organization_id, write=True)
+        headers = supabase_headers(key)
+        # Confirm the conversation belongs to this organization before deleting anything.
+        check = await client.get(f"{url}/rest/v1/public_conversations", headers=headers,
+            params={"select":"id", "id":f"eq.{conversation_id}",
+                    "organization_id":f"eq.{organization_id}", "limit":"1"})
+        check.raise_for_status()
+        if not check.json():
+            raise HTTPException(404, "Conversation not found")
+        # Remove messages first so deletion does not depend on FK cascade settings.
+        messages = await client.delete(f"{url}/rest/v1/public_messages", headers=headers,
+            params={"conversation_id":f"eq.{conversation_id}"})
+        messages.raise_for_status()
+        conversation = await client.delete(f"{url}/rest/v1/public_conversations", headers=headers,
+            params={"id":f"eq.{conversation_id}", "organization_id":f"eq.{organization_id}"})
+        conversation.raise_for_status()
+        return {"ok": True, "deleted": True}
+
 @app.patch("/tenant/conversations")
 async def update_tenant_conversation(body: ConversationStatusRequest,
                                      authorization: Optional[str] = Header(default=None)):

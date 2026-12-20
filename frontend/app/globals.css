@@ -148,3 +148,33 @@
  .sp-kb-file button{margin-left:auto}
  .sp-assistant-actions>*{flex:1 1 auto}
 }
+
+
+/* Customer Inbox: compact, scroll-safe conversation layout on phones */
+.sp-inbox{width:100%;min-width:0}
+.sp-inbox-list,.sp-inbox-thread{width:100%;min-width:0;max-width:100%}
+.sp-inbox-thread .sp-panel-head>div{min-width:0;max-width:100%}
+.sp-inbox-thread .sp-panel-head h3,.sp-inbox-thread .sp-panel-head p{overflow-wrap:anywhere;word-break:break-word}
+.sp-inbox-messages{width:100%;min-width:0;overscroll-behavior:contain}
+.sp-inbox-message{min-width:0;max-width:min(88%,620px);overflow-wrap:anywhere;word-break:break-word}
+.sp-inbox-message p{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:760px){
+ .sp-inbox{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+ .sp-inbox-list,.sp-inbox-thread{width:100%;max-width:100%;padding:16px 13px}
+ .sp-inbox-list{max-height:310px;overflow-y:auto}
+ .sp-inbox-list .sp-panel-head{position:sticky;top:0;z-index:1;background:#fff;padding-bottom:10px}
+ .sp-inbox-item{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 9px}
+ .sp-inbox-item .sp-state{grid-column:1}
+ .sp-inbox-thread{min-height:0}
+ .sp-inbox-thread .sp-panel-head{align-items:flex-start}
+ .sp-inbox-thread .sp-panel-head>div{flex:1 1 100%;width:100%}
+ .sp-inbox-thread .sp-panel-head>span{align-self:flex-start}
+ .sp-inbox-messages{max-height: min(52dvh,430px);min-height:150px;padding:10px 0}
+ .sp-inbox-message{max-width:94%;padding:10px 11px}
+ .sp-inbox-actions{display:grid;grid-template-columns:1fr;gap:8px}
+ .sp-inbox-actions button{width:100%;min-height:42px}
+}
+@media(max-width:380px){
+ .sp-inbox-list,.sp-inbox-thread{padding:13px 10px}
+ .sp-inbox-message{max-width:100%}
+}

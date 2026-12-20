@@ -13,6 +13,6 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
  let b:Record<string,unknown>;try{b=await req.json()}catch{return NextResponse.json({error:"Invalid JSON"},{status:400})}
  if(typeof b.message!=="string"||!b.message.trim()||b.message.length>2000)return NextResponse.json({error:"Enter a message up to 2,000 characters."},{status:400});
  const origin=typeof b.origin==="string"?b.origin:(req.headers.get("origin")||req.headers.get("referer")||"");
- try{const r=await fetch(base()+"/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chatbot_id:id,message:b.message,conversation_id:typeof b.conversation_id==="string"?b.conversation_id:null,origin}),cache:"no-store",signal:AbortSignal.timeout(35000)});const d=await r.json();return NextResponse.json(d,{status:r.status})}
+ try{const r=await fetch(base()+"/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chatbot_id:id,message:b.message,conversation_id:typeof b.conversation_id==="string"?b.conversation_id:null,visitor_id:typeof b.visitor_id==="string"&&/^[0-9a-f-]{36}$/i.test(b.visitor_id)?b.visitor_id:null,origin}),cache:"no-store",signal:AbortSignal.timeout(35000)});const d=await r.json();return NextResponse.json(d,{status:r.status})}
  catch{return NextResponse.json({error:"Support is temporarily unavailable. Try again."},{status:503})}
 }

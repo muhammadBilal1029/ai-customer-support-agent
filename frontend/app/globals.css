@@ -191,3 +191,7 @@
  .sp-inbox-item strong{font-size:14px;letter-spacing:normal}
  .sp-inbox-item small{font-size:11px}
 }
+
+.sp-inbox-actions .sp-danger-btn{border-color:#f2c6c6;background:#fff5f5;color:#b42318}
+.sp-inbox-actions .sp-danger-btn:hover{background:#feecec}
+.sp-inbox-actions .sp-danger-btn:disabled{opacity:.55;cursor:not-allowed}

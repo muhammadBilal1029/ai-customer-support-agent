@@ -449,7 +449,7 @@ async def public_chat(body: PublicChatRequest):
             org = bot["organization_id"]
             conversation_id = str(body.conversation_id) if body.conversation_id else None
             if conversation_id:
-                existing_params = {"select":"id", "id":f"eq.{conversation_id}", "chatbot_id":f"eq.{bot['id']}", "status":"eq.open", "limit":"1"}
+                existing_params = {"select":"id", "id":f"eq.{conversation_id}", "chatbot_id":f"eq.{bot['id']}", "status":"in.(open,needs_human)", "limit":"1"}
                 if body.visitor_id:
                     existing_params["visitor_id"] = f"eq.{body.visitor_id}"
                 existing = await client.get(f"{url}/rest/v1/public_conversations", headers=supabase_headers(key),
@@ -513,9 +513,10 @@ async def public_chat(body: PublicChatRequest):
                         handover = False
             await client.post(f"{url}/rest/v1/public_messages", headers=supabase_headers(key),
                 json={"conversation_id":conversation_id, "role":"assistant", "content":answer})
-            if handover:
-                await client.patch(f"{url}/rest/v1/public_conversations", headers=supabase_headers(key),
-                    params={"id":f"eq.{conversation_id}"}, json={"status":"needs_human"})
+            await client.patch(f"{url}/rest/v1/public_conversations", headers=supabase_headers(key),
+                params={"id":f"eq.{conversation_id}"},
+                json={"status":"needs_human" if handover else "open",
+                      "updated_at":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()})
             return {"conversation_id":conversation_id, "reply":answer, "sources":sources, "handover_required":handover}
         except HTTPException:
             raise

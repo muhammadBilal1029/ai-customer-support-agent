@@ -368,8 +368,8 @@ def general_conversation_reply(message: str, assistant_name: str = "AI assistant
         return "I'm doing well, thank you! I'm here and ready to help. What can I assist you with today?"
     if re.fullmatch(r"(who are you|what are you|are you a bot|are you human)", text):
         return f"I'm {assistant_name}, an AI customer support assistant. I can help answer questions about this business."
-    if re.fullmatch(r"(what can you do|how can you help|what do you do)", text):
-        return "I can answer questions about this business using its available information. What would you like to know?"
+    if re.fullmatch(r"(what can you do|how can you help|what do you do|what do you provide|what services do you provide|what service do you offer|what services do you offer)", text):
+        return "I can help with questions about this business, including its services, products, policies, and support options. Ask me about a specific service and I’ll share the verified details available here."
     if re.search(r"\b(thanks|thank you|thx|thank u)\b", text):
         return "You're welcome! Let me know if you need anything else."
     if re.fullmatch(r"(bye|goodbye|see you|see ya)", text):

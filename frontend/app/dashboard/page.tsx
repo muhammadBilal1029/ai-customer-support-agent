@@ -17,11 +17,11 @@ export default function Dashboard(){
  const org=data?.memberships?.[0]?.organizations;const role=data?.memberships?.[0]?.role;const bots=org?.chatbots||[];const active=bots.filter(b=>b.is_active).length;
  return <div className="sp-dashboard">
   <aside className={`sp-sidebar ${menuOpen?"sp-sidebar-open":""}`}>
-   <Link className="sp-logo" href="/"><span className="sp-logo-symbol">✦</span><span>SupportPilot <b>AI</b><small>BUSINESS CONSOLE</small></span></Link>
+   <Link className="sp-logo" href="/"><span className="sp-logo-symbol"><img src="/supportpilot-logo.svg" alt="" /></span><span>SupportPilot <b>AI</b><small>BUSINESS CONSOLE</small></span></Link>
    <div className="sp-nav-caption">WORKSPACE</div>
    <Link href="/dashboard" className="sp-nav-item selected" onClick={()=>setMenuOpen(false)}><Icon name="grid"/> Overview</Link>
    <Link href="/dashboard/assistants" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="bot"/> AI Assistants</Link>
-   <Link href="/dashboard/knowledge" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="book"/> Knowledge Base</Link><Link href="/dashboard/inbox" className="sp-nav-item" onClick={()=>setMenuOpen(false)}>▣ Customer Inbox</Link>
+   <Link href="/dashboard/knowledge" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="book"/> Knowledge Base</Link><Link href="/dashboard/inbox" className="sp-nav-item" onClick={()=>setMenuOpen(false)}><Icon name="inbox"/> Customer Inbox</Link>
    <div className="sp-sidebar-bottom"><div className="sp-account-avatar">{(org?.name||"B").charAt(0).toUpperCase()}</div><div className="sp-account-text"><strong>{org?.name||"Workspace"}</strong><small>{role||"Business account"}</small></div><button className="sp-icon-btn" title="Sign out" aria-label="Sign out" onClick={logout}><Icon name="logout"/></button></div>
   </aside>
   <div className="sp-main">

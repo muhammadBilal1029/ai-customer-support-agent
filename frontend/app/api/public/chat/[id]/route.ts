@@ -1,9 +1,11 @@
 import {NextRequest,NextResponse} from "next/server";
 export const dynamic="force-dynamic";
 const base=()=> (process.env.AI_SERVICE_URL||"https://supportpilot-ai-service.vercel.app").replace(/\/+$/, "");
-export async function GET(_req:NextRequest,{params}:{params:Promise<{id:string}>}) {
+export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
  const {id}=await params;if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid assistant"},{status:400});
- try{const r=await fetch(base()+"/public/chatbots/"+id,{cache:"no-store",signal:AbortSignal.timeout(10000)});const d=await r.json();return NextResponse.json(d,{status:r.status})}
+ const visitor=req.nextUrl.searchParams.get("visitor_id");
+ try{const endpoint=visitor&&/^[0-9a-f-]{36}$/i.test(visitor)?base()+"/public/chat/history/"+id+"?visitor_id="+visitor:base()+"/public/chatbots/"+id;
+ const r=await fetch(endpoint,{cache:"no-store",signal:AbortSignal.timeout(12000)});const d=await r.json();return NextResponse.json(d,{status:r.status})}
  catch{return NextResponse.json({error:"Assistant unavailable"},{status:503})}
 }
 export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
